@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Panel</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<div class="employee-header">
+    <h2>📞 Employee Calling Panel</h2>
+    <a href="/logout" class="logout-btn">Logout</a>
+</div>
+
+<div class="employee-container">
+
+    <!-- ================= PROFILE CARD ================= -->
+    <div class="employee-profile">
+
+        <div class="profile-left">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+        </div>
+
+        <div class="profile-info">
+            <h3>Welcome, {{ employee.name }}</h3>
+            <p>📞 Phone: {{ employee.phone }}</p>
+            <p>👥 Team: {{ employee.team }}</p>
+        </div>
+
+        <div class="profile-badge">
+            Active Caller
+        </div>
+
+    </div>
+
+    <!-- ================= HERO TITLE ================= -->
+    <div class="employee-hero">
+        <h1>Calling Customers</h1>
+        <p>Update customer status after each call with notes.</p>
+    </div>
+
+    <!-- ================= SEARCH BAR ================= -->
+    <div class="search-box">
+        <input type="text" id="searchInput"
+               placeholder="Search customer by name..."
+               onkeyup="searchCustomers()">
+    </div>
+
+    <!-- ================= CUSTOMER LIST ================= -->
+    {% if customers|length > 0 %}
+
+    <div class="customer-grid" id="customerGrid">
+
+        {% for c in customers %}
+        <div class="customer-card">
+
+            <!-- ================= CUSTOMER NAME + STATUS ================= -->
+            <div class="customer-top">
+                <h3>👤 {{ c[1] }}</h3>
+
+                <span class="phone">
+                    {{ c[6] }}
+                </span>
+            </div>
+
+            <!-- ================= PHONE ================= -->
+            <p>📞 <b>Phone:</b> {{ c[2] }}</p>
+
+            <!-- ================= ACTION BUTTONS ================= -->
+            <div class="customer-actions">
+                <a href="tel:{{ c[2] }}" class="call-now-btn">📞 Call</a>
+
+                <a href="https://wa.me/91{{ c[2] }}" target="_blank"
+                   class="whatsapp-btn">
+                    💬 WhatsApp
+                </a>
+            </div>
+
+            <!-- ================= EMAIL ================= -->
+            <p>📧 <b>Email:</b> {{ c[3] }}</p>
+
+            <!-- ================= GENDER ================= -->
+            <p>⚧ <b>Gender:</b> {{ c[4] }}</p>
+
+            <!-- ================= ADDRESS ================= -->
+            <p>🏠 <b>Address:</b> {{ c[5] }}</p>
+
+            <!-- ================= PRIORITY ================= -->
+            <p>
+                ⭐ <b>Priority:</b>
+                <span class="priority {{ c[7]|lower }}">
+                    {{ c[7] }}
+                </span>
+            </p>
+
+            <!-- ================= DATE & TIME ================= -->
+
+            <!-- ✅ Assigned Time -->
+            <p>📅 <b>Assigned On:</b>
+                {% if c[8] %}
+                    {{ c[8] }}
+                {% else %}
+                    Not Available
+                {% endif %}
+            </p>
+
+            <!-- ✅ Completed Time -->
+            <p>✅ <b>Completed On:</b>
+                {% if c[9] %}
+                    {{ c[9] }}
+                {% else %}
+                    ⏳ Not Completed Yet
+                {% endif %}
+            </p>
+
+            <!-- ================= FORM ================= -->
+            <form method="POST" action="/save_call_note">
+
+                <input type="hidden" name="customer_id" value="{{ c[0] }}">
+
+                <!-- ================= STATUS DROPDOWN ================= -->
+                <select name="status">
+
+                    <option value="Pending"
+                        {% if c[6]=="Pending" %}selected{% endif %}>
+                        Pending
+                    </option>
+
+                    <option value="Willing"
+                        {% if c[6]=="Willing" %}selected{% endif %}>
+                        Willing
+                    </option>
+
+                    <option value="Not Willing"
+                        {% if c[6]=="Not Willing" %}selected{% endif %}>
+                        Not Willing
+                    </option>
+
+                </select>
+
+                <!-- ================= NOTES ================= -->
+                <textarea name="notes"
+                          placeholder="Enter call notes..."></textarea>
+
+                <!-- ================= SUBMIT ================= -->
+                <button type="submit" class="call-btn">
+                    📌 Save Call Update
+                </button>
+
+            </form>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <!-- ================= EMPTY STATE ================= -->
+    <div class="empty-state">
+        <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png">
+        <h2>No Customers Assigned</h2>
+        <p>Please wait until Admin assigns customers to your team.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- ================= SEARCH SCRIPT ================= -->
+<script>
+function searchCustomers() {
+
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let cards = document.querySelectorAll(".customer-card");
+
+    cards.forEach(card => {
+        let name = card.querySelector("h3").innerText.toLowerCase();
+
+        if (name.includes(input)) {
+            card.style.display = "block";
+        } else {
+            card.style.display = "none";
+        }
+    });
+}
+</script>
+
+</body>
+</html>
